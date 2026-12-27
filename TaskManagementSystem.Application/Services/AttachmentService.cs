@@ -64,12 +64,27 @@ internal sealed class AttachmentService : IAttachmentService
         };
 
         await _attachmentRepository.AddAsync(attachment, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation("Uploaded {FileName} for {Type} {typeId}", file.FileName, type, typeId);
     }
 
-    private void ValidateFile(IFormFile file)
+    public async Task DeleteRangeAsync(List<int> ids, int userId, CancellationToken cancellationToken)
+    {
+        var attachments = await _attachmentRepository.GetListByIdsAsync(ids, cancellationToken);
+
+        attachments = attachments.Select(x =>
+        {
+            x.Status = RecordStatusEnum.Deleted;
+            x.DeletedAt = Utility.GetCurrentDateTimeOffset();
+            x.DeletedById = userId;
+            return x;
+        }).ToList();
+
+        _attachmentRepository.UpdateRange(attachments);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    private static void ValidateFile(IFormFile file)
     {
         if (file == null || file.Length == 0)
             throw new ArgumentException("File is empty or null.");

@@ -41,4 +41,20 @@ public static class PermissionCodeConstant
         public const string UpdateMessage = "UPDATE_MESSAGE";
         public const string DeleteMessage = "DELETE_MESSAGE";
     }
+
+    public static class Comment
+    {
+        public const string AddComment = "ADD_COMMENT";
+        public const string ViewComment = "VIEW_COMMENT";
+        public const string UpdateComment = "UPDATE_COMMENT";
+        public const string DeleteComment = "DELETE_COMMENT";
+    }
+
+    public static class Attachment
+    {
+        public const string AddAttachment = "ADD_ATTACHMENT";
+        public const string ViewAttachment = "VIEW_ATTACHMENT";
+        public const string UpdateAttachment = "UPDATE_ATTACHMENT";
+        public const string DeleteAttachment = "DELETE_ATTACHMENT";
+    }
 }

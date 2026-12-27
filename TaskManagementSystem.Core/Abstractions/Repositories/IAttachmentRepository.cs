@@ -9,4 +9,5 @@ public interface IAttachmentRepository
     void Update(Attachment attachment);
     void UpdateRange(List<Attachment> attachments);
     Task<Attachment?> FindAsync(int id, CancellationToken cancellationToken = default);
+    Task<List<Attachment>> GetListByIdsAsync(List<int> ids, CancellationToken cancellationToken);
 }

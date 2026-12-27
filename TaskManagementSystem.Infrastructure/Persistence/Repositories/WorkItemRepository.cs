@@ -1,4 +1,5 @@
 ﻿using TaskManagementSystem.Core.Dtos;
+using TaskManagementSystem.Core.Dtos.Attachment;
 using TaskManagementSystem.Core.Dtos.WorkItem.GetWorkItemById;
 using TaskManagementSystem.Core.Dtos.WorkItem.GetWorkItemPagedList;
 using TaskManagementSystem.Core.Entities;
@@ -110,7 +111,18 @@ internal sealed class WorkItemRepository(ApplicationDbContext dbContext)
             AssignedToId = x.wi.AssignedToId,
             Priority = x.wi.Priority,
             TotalSubTasks = x.wi.SubTasks.Count(st => st.Status != RecordStatusEnum.Deleted),
-            CreatedByFullName = x.user != null ? x.user.FirstName + " " + x.user.LastName : string.Empty
+            CreatedByFullName = x.user != null ? x.user.FirstName + " " + x.user.LastName : string.Empty,
+            Attachments = dbContext.Attachments.AsNoTracking()
+                            .Where(x => x.Status != RecordStatusEnum.Deleted
+                                && x.Type == TypeEnum.WorkItem && x.TypeId == x.Id)
+                            .Select(x => new GetAttachmentDto
+                            {
+                                Id = x.Id,
+                                FileName = x.FileName,
+                                OriginalFileName = x.OriginalFileName,
+                                FilePath = x.FilePath
+                            })
+                            .ToList()
         });
 
         return new PagedListResponseDto<GetWorkItemPagedListDto>

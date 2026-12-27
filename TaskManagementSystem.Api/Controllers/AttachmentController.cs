@@ -1,4 +1,6 @@
-﻿using TaskManagementSystem.Application.Commands.Attachment.UploadMultipleAttachment;
+﻿using TaskManagementSystem.Application.Commands.Attachment.DeleteMultipleAttachment;
+using TaskManagementSystem.Application.Commands.Attachment.DeleteSingleAttachment;
+using TaskManagementSystem.Application.Commands.Attachment.UploadMultipleAttachment;
 using TaskManagementSystem.Application.Commands.Attachment.UploadSingleAttachment;
 using TaskManagementSystem.Core.Enums;
 
@@ -25,6 +27,20 @@ public sealed class AttachmentController(IMediator mediator) : BaseController
         [FromForm] List<IFormFile> files)
     {
         await mediator.Send(new UploadMultipleAttachmentCommand { Files = files, Type = type, TypeId = typeId });
+        return Ok();
+    }
+
+    [HttpDelete("delete-single/{id:int}")]
+    public async Task<IActionResult> DeleteSingle([FromRoute] int id)
+    {
+        await mediator.Send(new DeleteSingleAttachmentCommand { Id = id });
+        return Ok();
+    }
+
+    [HttpDelete("delete-multiple")]
+    public async Task<IActionResult> DeleteMultiple([FromBody] List<int> ids)
+    {
+        await mediator.Send(new DeleteMultipleAttachmentCommand { Ids = ids });
         return Ok();
     }
 }

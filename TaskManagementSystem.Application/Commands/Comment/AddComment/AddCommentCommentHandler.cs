@@ -2,9 +2,9 @@
 
 internal sealed class AddCommentCommentHandler(
     ICommentRepository commentRepository,
-    IUnitOfWork unitOfWork): ICommandHandler<AddCommentCommand>
+    IUnitOfWork unitOfWork) : ICommandHandler<AddCommentCommand, int>
 {
-    public async Task Handle(AddCommentCommand request, CancellationToken cancellationToken)
+    public async Task<int> Handle(AddCommentCommand request, CancellationToken cancellationToken)
     {
         var comment = new Core.Entities.Comment
         {
@@ -18,5 +18,7 @@ internal sealed class AddCommentCommentHandler(
 
         await commentRepository.AddAsync(comment);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return comment.Id;
     }
 }

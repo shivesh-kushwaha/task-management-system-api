@@ -1,6 +1,6 @@
 ﻿namespace TaskManagementSystem.Application.Commands.Attachment.UploadMultipleAttachment;
 
-internal sealed class UploadMultipleAttachmentCommandHandler (IAttachmentService attachmentService)
+internal sealed class UploadMultipleAttachmentCommandHandler(IAttachmentService attachmentService, IUnitOfWork unitOfWork)
     : ICommandHandler<UploadMultipleAttachmentCommand>
 {
     public async Task Handle(UploadMultipleAttachmentCommand request, CancellationToken cancellationToken)
@@ -11,5 +11,6 @@ internal sealed class UploadMultipleAttachmentCommandHandler (IAttachmentService
         foreach (var file in request.Files)
             await attachmentService.UploadAsync(file, request.Type, request.TypeId, request.UserId.Value, cancellationToken);
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
