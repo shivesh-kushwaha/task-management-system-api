@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using TaskManagementSystem.Core;
-using TaskManagementSystem.Core.Entities;
 namespace TaskManagementSystem.Application.Services;
 
 internal sealed class AttachmentService : IAttachmentService
@@ -10,13 +9,16 @@ internal sealed class AttachmentService : IAttachmentService
     private readonly IAttachmentRepository _attachmentRepository;
     private readonly ILogger<AttachmentService> _logger;
     private readonly IWebHostEnvironment _webHostEnvironment;
+    private readonly IUnitOfWork _unitOfWork;
 
     public AttachmentService(
         IAttachmentRepository attachmentRepository,
+        IUnitOfWork unitOfWork,
         ILogger<AttachmentService> logger,
         IWebHostEnvironment webHostEnvironment)
     {
         _attachmentRepository = attachmentRepository;
+        _unitOfWork = unitOfWork;
         _logger = logger;
         _webHostEnvironment = webHostEnvironment;
     }
@@ -47,7 +49,7 @@ internal sealed class AttachmentService : IAttachmentService
 
         var attachment = new Core.Entities.Attachment
         {
-            FileName = file.FileName,
+            FileName = storedFileName,
             OriginalFileName = file.FileName,
             FilePath = relativePath,
             FileExtension = extension,
@@ -62,9 +64,9 @@ internal sealed class AttachmentService : IAttachmentService
         };
 
         await _attachmentRepository.AddAsync(attachment, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation("Uploaded {FileName} for {Type} {typeId}",
-            file.FileName, type, typeId);
+        _logger.LogInformation("Uploaded {FileName} for {Type} {typeId}", file.FileName, type, typeId);
     }
 
     private void ValidateFile(IFormFile file)
