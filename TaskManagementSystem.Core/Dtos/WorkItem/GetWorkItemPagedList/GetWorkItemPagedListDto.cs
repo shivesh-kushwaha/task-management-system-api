@@ -1,4 +1,6 @@
-﻿namespace TaskManagementSystem.Core.Dtos.WorkItem.GetWorkItemPagedList;
+﻿using TaskManagementSystem.Core.Dtos.Attachment;
+
+namespace TaskManagementSystem.Core.Dtos.WorkItem.GetWorkItemPagedList;
 
 public sealed record GetWorkItemPagedListDto
 {
@@ -16,4 +18,5 @@ public sealed record GetWorkItemPagedListDto
     public WorkItemPriorityEnum Priority { get; set; }
     public string CreatedByFullName { get; set; } = null!;
     public int TotalSubTasks { get; set; }
+    public List<GetAttachmentDto> Attachments { get; set; } = [];
 }

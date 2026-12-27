@@ -16,13 +16,12 @@ public sealed class CommentController(
     IMediator mediator) : BaseController
 {
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Add([FromBody] AddCommentDto request)
     {
         var command = mapper.Map<AddCommentCommand>(request);
-        await mediator.Send(command);
-        return Ok();
+        return Ok(await mediator.Send(command));
     }
 
     [HttpGet("paged-list")]

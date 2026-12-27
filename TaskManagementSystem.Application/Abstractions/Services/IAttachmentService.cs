@@ -10,4 +10,6 @@ public interface IAttachmentService
         int entityId,
         int userId,
         CancellationToken cancellationToken = default);
+
+    Task DeleteRangeAsync(List<int> ids, int userId, CancellationToken cancellationToken);
 }

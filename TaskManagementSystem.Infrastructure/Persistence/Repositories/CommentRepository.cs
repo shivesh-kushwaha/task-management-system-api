@@ -1,4 +1,5 @@
 ﻿using TaskManagementSystem.Core.Dtos;
+using TaskManagementSystem.Core.Dtos.Attachment;
 using TaskManagementSystem.Core.Dtos.Comment.GetCommentPagedList;
 using TaskManagementSystem.Core.Entities;
 
@@ -42,6 +43,18 @@ internal sealed class CommentRepository(ApplicationDbContext dbContext)
             CreatedById = x.c.CreatedById,
             CreatedByFirstName = x.user == null ? string.Empty : x.user.FirstName,
             CreatedByLastName = x.user == null ? string.Empty : x.user.LastName,
+            Attachments = dbContext.Attachments.AsNoTracking()
+                            .Where(a => a.Status != RecordStatusEnum.Deleted
+                                && a.TypeId == x.c.Id
+                                && a.Type == TypeEnum.Comment)
+                            .Select(a => new GetAttachmentDto
+                            {
+                                Id = a.Id,
+                                FileName = a.FileName,
+                                OriginalFileName = a.OriginalFileName,
+                                FilePath = a.FilePath
+                                
+                            }).ToList()
         });
 
         return new PagedListResponseDto<GetCommentPagedListDto>

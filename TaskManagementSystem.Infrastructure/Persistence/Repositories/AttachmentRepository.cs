@@ -28,4 +28,12 @@ internal sealed class AttachmentRepository(ApplicationDbContext dbContext) : IAt
     {
         return await dbContext.Attachments.FindAsync(id, cancellationToken);
     }
+
+    public async Task<List<Attachment>> GetListByIdsAsync(List<int> ids, CancellationToken cancellationToken)
+    {
+        return await dbContext.Attachments.AsNoTracking()
+            .Where(x => x.Status != RecordStatusEnum.Deleted
+                && ids.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+    }
 }
